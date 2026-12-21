@@ -18,15 +18,15 @@
 
 | 部件 | 固定版本 / 方式 |
 | --- | --- |
-| ZeroTier | 正式版 1.16.2，源码固定到提交；启用嵌入式 Controller |
-| Node.js | 24.22.1，官方 Alpine 3.24 Docker 基础镜像 |
+| ZeroTier | 1.16.2 嵌入式 Controller，源码版固定提交，免编译版校验官方 Debian 包 |
+| Node.js | 24.22.1，源码版基于 Alpine 3.24，免编译版基于 Debian Bookworm |
 | ztncui | 0.8.14 基础上的本仓库维护版本 |
 | 密码哈希 | argon2 0.45.1 |
 | UI | Bootstrap 5.3.8；依赖锁定到 package-lock.json |
 | 运行权限 | UID 10001、cap_drop ALL、只读根文件系统；不需要 privileged 或 TUN |
 | 初始化 | 每次全新安装生成独立身份、签名密钥和随机管理员密码 |
 
-它只提供 Planet/Controller/UI；服务器容器不加入用户网络。本版关闭 SSO 编译，面向普通非 SSO 的私有网络。首次发布主要验证 Linux amd64；没有验证的架构和客户端平台不会宣称支持。
+它只提供 Planet/Controller/UI；服务器容器不加入用户网络。源码版关闭 SSO 编译，免编译版直接使用官方 Debian 程序。首次发布主要验证 Linux amd64；没有验证的架构和客户端平台不会宣称支持。
 
 ## 先阅读这三点
 

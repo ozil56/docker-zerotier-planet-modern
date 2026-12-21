@@ -10,5 +10,11 @@
   "node_image_amd64_digest_observed": "sha256:1200d815de24f8dcca745fbf7651d166034a35adbcad8860a8538ffff44f1420",
   "ui_upstream_commit": "1b2284864de48d2dcae22582fff122fe24909c3d",
   "ui_lock_sha256": "e883e40cf275ad856f1d067b8396b58a54d8e85c22a71a23d12468fcd60f39b7",
-  "note": "Base tag is versioned; apk upgrade consumes current security updates, so rebuilds are not claimed bit-for-bit identical. Keep the tested exported image for rollback."
+  "note": "Base tag is versioned; apk upgrade consumes current security updates, so rebuilds are not claimed bit-for-bit identical. Keep the tested exported image for rollback.",
+  "prebuilt_linux_amd64": {
+    "node_image": "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c",
+    "external_package": "https://download.zerotier.com/debian/bookworm/pool/main/z/zerotier-one/zerotier-one_1.16.2_amd64.deb",
+    "deb_sha256": "f8927407ab99f8ac93e2ceb177f414912c24d6ca158fd65d333e7c68f0355376",
+    "binary_sha256": "f1d57895144065ce963292f658f9eac4375c42013ccdf083e37124097b612334"
+  }
 }

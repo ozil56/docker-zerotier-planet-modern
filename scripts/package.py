@@ -10,7 +10,8 @@ out.mkdir(parents=True, exist_ok=False)
 def docker(*args):
     return subprocess.check_output(['docker', *args], text=True).strip()
 for relative in ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.zh-CN.md',
-                 'README.md', 'README.zh-CN.md', 'scripts/prepare.sh', 'scripts/backup.sh',
+                 'README.md', 'README.zh-CN.md', 'README.es.md', 'README.fr.md', 'README.ja.md', 'README.de.md',
+                 'CHANGELOG.md', 'CHANGELOG.zh-CN.md', 'scripts/prepare.sh', 'scripts/backup.sh',
                  'tests/integration.py', 'tests/scope.cjs', 'sources.lock.json']:
     target = out / relative
     target.parent.mkdir(parents=True, exist_ok=True)

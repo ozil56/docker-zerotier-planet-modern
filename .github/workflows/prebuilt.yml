@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Verify upgrade and build the app without ZeroTier
@@ -33,10 +33,15 @@ jobs:
           tail -1 ../scope.log
           rm .env
           sudo python3 tests/integration.py --confirm-isolated
-      - uses: actions/upload-artifact@v4
+      - name: Collect only the tested public tarball
+        run: |
+          mkdir dist
+          cp .cache/planet-modern-*-linux-amd64.tar.gz dist/
+          sha256sum dist/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-amd64
-          path: .cache/planet-modern-*-linux-amd64.tar.gz
+          path: dist/planet-modern-2026.12.21-linux-amd64.tar.gz
           if-no-files-found: error
           compression-level: 0
           retention-days: 5

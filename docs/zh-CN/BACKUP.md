@@ -8,7 +8,7 @@
 
 备份在 `backups/<UTC时间>/`：
 
-- `state.tar.gz`：身份、网络/成员数据库、账号哈希、签名密钥、下载密钥和 Compose 配置。
+- `state.tar.gz`：身份、网络/成员数据库、账号哈希、签名密钥、下载密钥和 Compose 配置。免编译部署还会备份 core/zerotier-one，供离线恢复。请勿公开此备份。
 - `image.tar.gz`：当前实际镜像 ID 的 Docker 导出，不依赖 mutable tag。
 - `image-id.txt` 和 `SHA256SUMS`：恢复版本与完整性核对。
 

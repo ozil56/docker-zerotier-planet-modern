@@ -2,6 +2,8 @@
 
 # Docker ZeroTier Planet Modern
 
+**[Linux amd64 ビルド済みパッケージ](docs/PREBUILT.md#english)** · [v2026.12.21](https://github.com/ozil56/docker-zerotier-planet-modern/releases/tag/v2026.12.21)
+
 **[→ 自分の Planet を生成・取得する](#custom-planet)**
 
 [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet) の構成を参考に、プライベート Planet、組み込み Controller、ztncui 管理画面を Docker Compose で構築・運用するために更新したプロジェクトです。

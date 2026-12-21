@@ -18,15 +18,15 @@ This explains the motivation for this release; it is not a claim about the upstr
 
 | Component | Version / approach |
 | --- | --- |
-| ZeroTier | Official 1.16.2 source, pinned commit; embedded Controller enabled |
-| Node.js | 24.22.1, official Alpine 3.24 Docker base image |
+| ZeroTier | 1.16.2 with embedded Controller. Pinned source build or verified official Debian package |
+| Node.js | 24.22.1 on Alpine 3.24 (source build) or Debian Bookworm (prebuilt) |
 | ztncui | Maintained here from 0.8.14 |
 | Password hashing | argon2 0.45.1 |
 | UI | Bootstrap 5.3.8; dependencies pinned in package-lock.json |
 | Runtime | UID 10001, cap_drop ALL, read-only root filesystem; no privileged mode or TUN |
 | Initialization | Independent identities, signing keys and a random administrator password |
 
-The server container provides Planet/Controller/UI only. It does not join user networks. SSO is disabled in this build. Linux amd64 is the tested target; other architectures and platforms are not claimed as validated.
+The server container provides Planet/Controller/UI only. It does not join user networks. The source build disables SSO. The binary installation uses the official Debian executable unchanged. Linux amd64 is the tested target; other architectures and platforms are not claimed as validated.
 
 ## Read before installing
 

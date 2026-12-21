@@ -1,3 +1,9 @@
+/*
+  ztncui - ZeroTier network controller UI
+  Copyright (C) 2017-2021  Key Networks (https://key-networks.com)
+  Licensed under GPLv3 - see LICENSE for details.
+*/
+
 'use strict';
 const router=require('express').Router();
 const A=require('../controllers/access');

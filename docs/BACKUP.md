@@ -8,7 +8,7 @@
 
 Each `backups/<UTC timestamp>/` contains:
 
-- `state.tar.gz`: identity, network/member database, account hashes, signing keys, download key and Compose configuration.
+- `state.tar.gz`: identity, network/member database, account hashes, signing keys, download key and Compose configuration. The prebuilt deployment also saves core/zerotier-one for offline recovery. Keep these backups private.
 - `image.tar.gz`: export of the actual image ID, independent of a mutable tag.
 - `image-id.txt` and `SHA256SUMS`: version and integrity records.
 

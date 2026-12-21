@@ -1,5 +1,9 @@
 [English](../VALIDATION.md) | [中文首页](../../README.zh-CN.md)
 
+# Linux amd64 预构建版 · 2026-12-21
+
+解压发行包后，用官方 1.16.2 程序完成 217 项隔离检查，覆盖管理范围、备注隔离和排序记忆。两台全新 Linux 客户端在 Docker 内部网络中完成安装、重启和备份恢复三轮双向通信，共 60 包，丢包为零。未覆盖公网 NAT 或其他 CPU 架构。本机另用 Chromium、Firefox 和 WebKit 检查两种角色的 72 组布局。[发行测试](https://github.com/ozil56/docker-zerotier-planet-modern/actions/workflows/prebuilt.yml)。
+
 # 验证记录 — 2026-10-22
 
 本页记录实际执行结果，不把文档中的所有平台示例都当作已实测。

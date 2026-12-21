@@ -13,3 +13,5 @@ New code in this repository is GPL-3.0-only. That license does not cover the sep
 Node.js, Alpine Linux and npm dependencies retain their own licenses. Installed npm package licenses are preserved; exact versions and integrity records are in `ui/package-lock.json`. This project is not an official product of, or endorsed by, the named authors.
 
 [简体中文](THIRD_PARTY_NOTICES.zh-CN.md)
+
+The 2026.12.21 UI changes add scoped access, per-network names and member sorting. The downloadable app image uses the official Node.js Debian Bookworm slim image. Debian package notices are in /usr/share/doc inside the image. The installer obtains the unmodified ZeroTier executable from its official Debian archive separately.

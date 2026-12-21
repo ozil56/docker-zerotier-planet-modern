@@ -2,6 +2,8 @@
 
 # Docker ZeroTier Planet Modern
 
+**[Paquet précompilé pour Linux amd64](docs/PREBUILT.md#english)** · [v2026.12.21](https://github.com/ozil56/docker-zerotier-planet-modern/releases/tag/v2026.12.21)
+
 **[→ Générer et récupérer votre Planet personnalisé](#custom-planet)**
 
 Une version modernisée de Planet privé, du Controller intégré et de l'interface ztncui avec Docker Compose, fondée sur l'approche de [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet).

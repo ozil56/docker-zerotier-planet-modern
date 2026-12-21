@@ -1,5 +1,9 @@
 [English README](../README.md) | [简体中文](zh-CN/VALIDATION.md)
 
+# Prebuilt Linux amd64 release · 2026-12-21
+
+The extracted package passed 217 isolated checks on the official 1.16.2 executable, including scoped accounts, per-network name isolation and saved sort order. Two fresh Linux clients exchanged 60 packets with no loss across setup, restart and backup restoration on an internal Docker network. This does not cover public NAT or other CPU architectures. Local tests also covered 72 layouts for both roles on Chromium, Firefox and WebKit. [Release tests](https://github.com/ozil56/docker-zerotier-planet-modern/actions/workflows/prebuilt.yml).
+
 # Executed validation — 2026-10-22
 
 This page records actual results. Platform examples in documentation are not automatically counted as tested.

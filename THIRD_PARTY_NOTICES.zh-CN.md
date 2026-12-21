@@ -11,3 +11,5 @@
 [ZeroTier One](https://github.com/zerotier/ZeroTierOne) 1.16.2 源码提交固定为 `fc5c3ec22090b5b2a0f274e863651fe9ca489bf4`。Agent 为 MPL-2.0；`nonfree/` Controller 为 ZeroTier Source-Available License 1.0。构建从官方仓库获取源代码，不修改其源码；镜像保留上游及 ext/ 依赖许可。感谢 ZeroTier 的作者与贡献者。阅读 [许可边界 ](docs/zh-CN/LICENSING.md)。
 
 Node.js、Alpine Linux 和 npm 依赖各自遵循原许可证；npm 包的 LICENSE 随安装保留，精确版本和完整性信息见 `ui/package-lock.json`。项目不代表上述作者的官方产品或获得其背书。
+
+2026.12.21 的界面更新加入管理范围、按网络独立保存备注和成员排序。预构建应用镜像基于 Node.js 官方 Debian Bookworm slim 镜像，系统软件包声明位于镜像内 /usr/share/doc。安装程序另从 ZeroTier 官方 Debian 仓库获取原版可执行文件。
