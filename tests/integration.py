@@ -3,13 +3,16 @@ Requires Linux, root, Docker Compose >=2.24, Python requests, and a built image.
 All identities are freshly generated; the Docker network is internal-only.
 Usage: python3 tests/integration.py --confirm-isolated
 """
+import re
 import pathlib,subprocess,json,os,time,shutil,hashlib,sys,requests,datetime,tarfile
 assert sys.argv[1:]==['--confirm-isolated'],'Read module documentation first'
 P=pathlib.Path(__file__).resolve().parents[1];os.chdir(P)
 assert not (P/'data').exists() and not (P/'.env').exists(),'Use a new dedicated checkout'
 assert os.geteuid()==0
 R=[];S=requests.Session();S.trust_env=False
-NET='planet-modern-docs-isolated';NAME='planet-modern-docs-planet-1';IP='172.30.223.10';image='zerotier-planet-modern:2026.10.22'
+NET='planet-modern-docs-isolated';NAME='planet-modern-docs-planet-1';IP='172.30.223.10';prebuilt = (P/'core/zerotier-one').is_file()
+image='planet-modern-ui:2026.12.21-amd64' if prebuilt else 'zerotier-planet-modern:2026.12.21'
+mount=['-v',str(P/'core/zerotier-one')+':/usr/local/bin/zerotier-one:ro'] if prebuilt else []
 def run(a,**kw):
  p=subprocess.run(a,capture_output=True,text=True,timeout=kw.pop('timeout',90),**kw)
  if p.returncode:raise RuntimeError('Command failed: '+a[0]+' '+a[1]+'; '+p.stderr[-500:])
@@ -19,7 +22,11 @@ def ins(n):return json.loads(docker('inspect',n))[0]
 def compose(*a,**kw):return run(['docker','compose',*a],**kw)
 def record(step,**k):
  v={'step':step,'passed':True,**k};R.append(v);print(json.dumps(v),flush=True)
-def ui(p,method='GET',data=None):return S.request(method,'http://'+IP+':3443'+p,data=data,timeout=10,allow_redirects=False)
+def ui(p,method='GET',data=None):
+ if method=='POST' and p!='/login':
+  token=re.search(r'name="csrf-token" content="([a-f0-9]+)"',ui('/controller/networks').text)[1]
+  data={**data,'_csrf':token}
+ return S.request(method,'http://'+IP+':3443'+p,data=data,timeout=10,allow_redirects=False)
 def api(p):
  code='import sys,json,urllib.request;x=json.load(sys.stdin);q=urllib.request.Request("http://127.0.0.1:9994"+x["path"],headers={"X-ZT1-Auth":x["token"]});print(urllib.request.urlopen(q,timeout=5).read().decode())'
  return json.loads(run(['nsenter','-t',str(ins(NAME)['State']['Pid']),'-n','python3','-c',code],input=json.dumps({'path':p,'token':(P/'data/one/authtoken.secret').read_text().strip()})))
@@ -88,7 +95,7 @@ try:
  record('CLIENTS authenticated download matches Planet file; anonymous denied')
  for i,n in enumerate(clients):
   folder=P/'.cache'/n;folder.mkdir();(folder/'planet').write_bytes(planet)
-  docker('run','-d','--pull','never','--name',n,'--network',NET,'--ip','172.30.223.'+str(20+i),'--cap-drop','ALL','--cap-add','NET_ADMIN','--cap-add','NET_RAW','--device','/dev/net/tun','--security-opt','no-new-privileges','--user','0:0','--entrypoint','zerotier-one','-v',str(folder)+':/var/lib/zerotier-one',image,'-U','/var/lib/zerotier-one')
+  docker('run','-d','--pull','never','--name',n,'--network',NET,'--ip','172.30.223.'+str(20+i),'--cap-drop','ALL','--cap-add','NET_ADMIN','--cap-add','NET_RAW','--device','/dev/net/tun','--security-opt','no-new-privileges','--user','0:0','--entrypoint','zerotier-one','-v',str(folder)+':/var/lib/zerotier-one',*mount,image,'-U','/var/lib/zerotier-one')
   for _ in range(30):
    if (folder/'authtoken.secret').exists() and (folder/'zerotier-one.port').exists():break
    time.sleep(1)
@@ -112,7 +119,10 @@ try:
  docker('image','load','-i',str(backup/'image.tar.gz'))
  docker('tag',(backup/'image-id.txt').read_text().strip(),'zerotier-planet-modern:restore')
  # Swap only the isolated lab's data, retaining the original intact.
- (P/'data').rename(P/'.cache/data-before-restore');shutil.move(str(restored/'data'),str(P/'data'))
+ (P/'data').rename(P/'.cache/data-before-restore');
+ if prebuilt:
+  (P/'core').rename(P/'.cache/core-before-restore');shutil.move(str(restored/'core'),str(P/'core'))
+ shutil.move(str(restored/'data'),str(P/'data'))
  os.environ['PLANET_IMAGE']='zerotier-planet-modern:restore'
  compose('up','-d','--no-build','planet');healthy();login(password)
  assert nwid in api('/controller/network')

@@ -1,63 +1,30 @@
-/*
-  ztncui - ZeroTier network controller UI
-  Copyright (C) 2017-2021  Key Networks (https://key-networks.com)
-  Licensed under GPLv3 - see LICENSE for details.
-*/
-
-const express = require('express');
-const auth = require('../controllers/auth');
-const authenticate = auth.authenticate;
-const restrict = auth.restrict;
-const router = express.Router();
-
-/** Redirect logged user to controler page */
-function guest_only(req, res, next) {
-  if (req.session.user) {
-    res.redirect('/controller');
-  } else {
-    next();
-  }
+'use strict';
+const router=require('express').Router();
+const argon2=require('argon2');
+const A=require('../controllers/access');
+function guest(req,res,next) {
+  const u=A.current(req);
+  if (u) return res.redirect(u.full?'/controller':'/controller/networks');
+  res.set('Cache-Control','no-store');
+  next();
 }
-
-/* GET home page. */
-router.get('/', guest_only, function(req, res, next) {
-  res.render('front_door', {title: 'ztncui'});
+router.get('/',guest,(req,res)=>res.render('front_door',{title:'ztncui'}));
+router.get('/logout',(req,res)=>req.session.destroy(()=>res.redirect('/')));
+router.get('/login',guest,(req,res)=>{
+  const message=req.session.error; delete req.session.error;
+  res.render('login',{title:'Login',message});
 });
-
-router.get('/logout', function(req, res) {
-  req.session.destroy(function() {
-    res.redirect('/');
-  });
-});
-
-router.get('/login', guest_only, function(req, res) {
-  let message = null;
-  if (req.session.error) {
-    if (req.session.error !== 'Access denied!') {
-      message = req.session.error;
-    }
-  } else {
-    message = req.session.success;
+router.post('/login',guest,A.wrap(async(req,res,next)=>{
+  const {username,password}=req.body;
+  const u=A.validName(username) && A.accounts().get(username);
+  if (!u || typeof password!=='string' || password.length>160 || !(await argon2.verify(u.hash,password))) {
+    req.session.error='Authentication failed, please check your username and password.';
+    return res.redirect('/login');
   }
-  res.render('login', { title: 'Login', message: message });
-});
-
-router.post('/login', async function(req, res) {
-  await authenticate(req.body.username, req.body.password, function(err, user) {
-    if (user) {
-      req.session.regenerate(function() {
-        req.session.user = user;
-        req.session.success = 'Authenticated as ' + user.name;
-        if (user.pass_set) {
-          res.redirect(req.query.redirect || '/controller');
-        } else {
-          res.redirect('/users/' + user.name + '/password');
-        }
-      });
-    } else {
-      req.session.error = 'Authentication failed, please check your username and password.'
-      res.redirect('/login');
-    }
+  req.session.regenerate(err=>{
+    if(err) return next(err);
+    A.setSession(req,u);
+    res.redirect(!u.pass_set?'/users/'+u.name+'/password':u.full?'/controller':'/controller/networks');
   });
-});
-module.exports = router;
+}));
+module.exports=router;

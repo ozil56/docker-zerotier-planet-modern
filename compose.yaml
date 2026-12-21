@@ -1,6 +1,6 @@
 name: zerotier-planet-modern
 x-image: &image
-  image: ${PLANET_IMAGE:-zerotier-planet-modern:2026.10.22}
+  image: ${PLANET_IMAGE:-zerotier-planet-modern:2026.12.21}
   build:
     context: .
     args:

@@ -2,6 +2,10 @@
 
 # Docker ZeroTier Planet Modern
 
+**[Install or upgrade without building on Linux amd64](docs/PREBUILT.md#english)** · [Download v2026.12.21](https://github.com/ozil56/docker-zerotier-planet-modern/releases/tag/v2026.12.21)
+
+Delegate individual networks, keep independent member names and remember name or IP sorting per user and network. On mobile, names stay visible as you scroll and the column fits the longest label within screen limits. The Ubuntu walkthrough below covers the source build.
+
 A modernized Docker Compose deployment of a private Planet, embedded Controller and ztncui web interface, based on the deployment approach of [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet).
 
 I have always appreciated how the original project made a private Planet easy to deploy. A recent Node.js vulnerability review prompted me to revisit the whole runtime. I also felt it was a shame that the ZeroTier core in the deployment I had been using had fallen behind. This project packages the resulting upgrades, tests and recovery procedures so that this useful setup is easier to maintain. Many thanks to xubiaolin and the original contributors, Key Networks for ztncui, and the ZeroTier authors.

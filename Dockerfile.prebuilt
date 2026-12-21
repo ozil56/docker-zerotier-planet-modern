@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# The public runtime has no ZeroTier executable or Controller layer.
+FROM node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c AS base
+FROM base AS packages
+WORKDIR /opt/ztncui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci --omit=dev --no-fund --no-audit --registry=https://registry.npmjs.org
+COPY ui/ ./
+
+FROM base
+RUN apt-get update && apt-get install -y --no-install-recommends libssl3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd -g 10001 planet && useradd -u 10001 -g planet -M -s /usr/sbin/nologin planet \
+ && mkdir -p /var/lib/zerotier-one /app/config /app/dist \
+ && ln -s zerotier-one /usr/local/bin/zerotier-cli \
+ && ln -s zerotier-one /usr/local/bin/zerotier-idtool
+COPY --from=packages /opt/ztncui /opt/ztncui
+COPY runtime/ /opt/
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/planet-modern/
+WORKDIR /opt/ztncui
+RUN mkdir -p etc && test ! -e /usr/local/bin/zerotier-one && node -e "require('argon2')"
+USER 10001:10001
+ENV NODE_ENV=production HTTP_PORT=3443 HTTP_ALL_INTERFACES=true
+HEALTHCHECK --interval=15s --timeout=10s --start-period=30s --retries=3 CMD ["node", "/opt/health.js"]
+ENTRYPOINT ["node", "/opt/supervisor.js"]

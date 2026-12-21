@@ -2,6 +2,10 @@
 
 # Docker ZeroTier Planet Modern
 
+**[Linux amd64 免编译安装与升级](docs/PREBUILT.md)** · [下载 v2026.12.21 发行包](https://github.com/ozil56/docker-zerotier-planet-modern/releases/tag/v2026.12.21)
+
+本版支持按网络委派管理员，各网络独立保存设备备注。成员表支持名称和 IP 排序，按账号和网络记忆。手机端名称列固定，按最长名称自动调整宽度。下方从零安装章节适用于源码构建。
+
 基于 [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet) 部署方案的现代化维护版本：私有 Planet、嵌入式 Controller、ztncui 管理界面，使用 Docker Compose 构建和运行。
 
 我一直觉得原项目很好，它让私有 Planet 的部署变得简单。这次 Node.js 安全漏洞排查促使我检查整套运行环境，也觉得自己一直使用的版本中 ZeroTier 核心长期没有跟进新版本很可惜。因此整理了这套升级、测试和恢复流程，希望在保留熟悉使用方式的同时，让更新与维护更容易。非常感谢 xubiaolin 和原项目贡献者，也感谢 Key Networks 的 ztncui 和 ZeroTier 的作者。

@@ -15,6 +15,7 @@ block content
   else
 
     form(method='POST' action='')
+      input(type='hidden' name='_csrf' value=csrf)
       .mb-3.row
         .col-sm-2
           label(for='name') Network name:

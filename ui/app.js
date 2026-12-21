@@ -35,6 +35,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(session({
   resave: false,
   saveUninitialized: false,
+  cookie: {httpOnly:true, sameSite:'lax'},
   secret: session_secret
 }));
 app.use(cookieParser());
@@ -63,7 +64,7 @@ next();
 // error handler
 app.use(function(err, req, res, next) {
   // set locals, only providing error in development
-  res.locals.message = err.message;
+  res.locals.message = 'Request failed. Please refresh and try again.';
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
   // render the error page

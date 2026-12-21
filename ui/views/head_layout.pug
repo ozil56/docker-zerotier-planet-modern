@@ -24,6 +24,18 @@ html(lang='en')
     link(rel='stylesheet', href='/stylesheets/style.css')
     script(src='/jqjs/jquery.min.js')
     script(src='/bsjs/bootstrap.bundle.min.js')
+    if csrf
+      meta(name='csrf-token' content=csrf)
+      script.
+        $.ajaxPrefilter(function(options, original, xhr) {
+          if (!options.crossDomain && options.type.toUpperCase()==='POST') {
+            xhr.setRequestHeader('X-CSRF-Token',$('meta[name=csrf-token]').attr('content'));
+          }
+        });
+        $(document).ajaxError(function() {
+          window.alert('保存失败，请刷新页面并检查权限。');
+          window.location.reload();
+        });
   body
     nav.navbar.navbar-expand-md.navbar-dark.fixed-top(style='background-color: #315b80')
       .container-fluid

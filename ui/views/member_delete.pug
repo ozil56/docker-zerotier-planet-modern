@@ -19,6 +19,7 @@ block net_content
           li After deleting a member, you may see them appear in the list of members again.  This is a ZeroTier issue.  Just get the user to leave the network.
 
     form(method='POST' action='')
+      input(type='hidden' name='_csrf' value=csrf)
       button.btn.btn-primary(type='submit', name='delete') Delete #{member.name} (#{member.id})
       = ' '
       a.btn.btn-outline-secondary(href='/controller/network/' + network.nwid + '#members',

@@ -16,7 +16,9 @@ resume() { if [ "$running" = true ]; then docker compose start planet >/dev/null
 trap resume EXIT
 echo 'Stopping planet for a consistent backup; it will return to its prior running state.'
 docker compose stop planet >/dev/null
-tar -czf "$dest/state.tar.gz" data .env compose.yaml
+set -- data .env compose.yaml
+if [ -f core/zerotier-one ]; then set -- "$@" core/zerotier-one; fi
+tar -czf "$dest/state.tar.gz" "$@"
 docker image save -o "$dest/image.tar" "$image"
 gzip "$dest/image.tar"
 printf '%s\n' "$image" > "$dest/image-id.txt"

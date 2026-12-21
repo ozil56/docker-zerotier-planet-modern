@@ -29,8 +29,9 @@ block content
         - const nwurl = '/controller/network/' + network.nwid;
         tr
           td
-            a(href=nwurl + '/delete')
-              i.bi.bi-trash
+            if full
+              a(href=nwurl + '/delete')
+                i.bi.bi-trash
           td
             a(href=nwurl) #{network.name}
           td
@@ -44,4 +45,4 @@ block content
 
       else
         .alert.alert-info
-          strong There are no networks on this network controller - click "Add network" above to create a new network.
+          strong= full ? 'No networks. Use Add network to create one.' : '暂未分配网络，请联系管理员。'

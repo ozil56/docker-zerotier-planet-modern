@@ -46,7 +46,7 @@ const get_zt_address = async function() {
 }
 exports.get_zt_address = get_zt_address;
 
-exports.network_list = async function() {
+exports.network_list = async function(include = () => true) {
   const options = await init_options();
 
   let network = {};
@@ -60,7 +60,7 @@ exports.network_list = async function() {
     throw(err);
   }
 
-  for (let nwid of nwids) {
+  for (const nwid of nwids.filter(include)) {
     try {
       const response = await got(ZT_ADDR + '/controller/network/'
                                                               + nwid, options);

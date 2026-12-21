@@ -1,4 +1,6 @@
 .env
+core/
+*.deb
 data/
 backups/
 node_modules/

@@ -6,6 +6,7 @@ for(const f of ['identity.secret','identity.public','planet','authtoken.secret']
  if(!fs.statSync(path.join(state,f)).size) throw Error('Required existing controller state is missing');
 }
 if(!fs.statSync('/opt/ztncui/etc/passwd').size) throw Error('Existing UI account data is missing');
+require('./prepare-ui')('/opt/ztncui/etc', state);
 const port=Number(fs.readFileSync(config+'/zerotier-one.port','utf8').trim());
 const filePort=Number(fs.readFileSync(config+'/file_server.port','utf8').trim());
 if(!Number.isInteger(port)||port<1024||port>65535||!Number.isInteger(filePort)||filePort<1024||filePort>65535)throw Error('Invalid service port');

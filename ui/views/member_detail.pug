@@ -12,7 +12,10 @@ block net_content
   each value, key in member
     .row
       .col-sm-2
-        a(href=('/controller/network/' + member.nwid + '/member/' + member.address + '/' + key)) #{key}:
+        if key==='ipAssignments'
+          a(href=('/controller/network/'+network.nwid+'/member/'+member.id+'/ipAssignments')) #{key}:
+        else
+          span #{key}:
       .col-sm-10
         +json_value(value)
 

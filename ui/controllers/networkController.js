@@ -15,13 +15,14 @@ function validCIDR(value, family) {
   return (ipaddr.Address4.isValid(parts[0]) && bits <= 32) ||
     (family !== 4 && ipaddr.Address6.isValid(parts[0]) && bits <= 128);
 }
-const storage = require('node-persist');
+const A = require('./access');
 const zt = require('./zt');
 const util = require('util');
 
-storage.initSync({dir: 'etc/storage'});
+
 
 async function get_network_with_members(nwid) {
+  const names=A.notes();
   const [network, peers, members] = await Promise.all([
     zt.network_detail(nwid),
     zt.peers(),
@@ -42,7 +43,7 @@ async function get_network_with_members(nwid) {
           Object.keys(member_ids)
             .map(id => Promise.all([
               zt.member_detail(nwid, id),
-              storage.getItem(id)
+              names[A.noteKey(nwid,id)]
             ]))
         );
       }).then(results => results.map(([member, name]) => {
@@ -61,7 +62,7 @@ async function get_network_member(nwid, memberid) {
     zt.network_detail(nwid),
     zt.member_detail(nwid, memberid),
     zt.peer(memberid),
-    storage.getItem(memberid)
+    A.notes()[A.noteKey(nwid,memberid)]
   ]);
   member.name = name || '';
   member.peer = peer;
@@ -92,10 +93,10 @@ exports.network_list = async function(req, res) {
     }
 
   try {
-    networks = await zt.network_list();
-    res.render('networks', {title: 'Networks on this controller', navigate: navigate, networks: networks});
+    const networks = await zt.network_list(id=>A.allowed(req.actor,id));
+    res.render('networks', {title: req.actor.full ? 'Networks on this controller' : '我的网络', navigate: navigate, networks: networks});
   } catch (err) {
-    res.render('networks', {title: 'Networks on this controller', navigate: navigate, error: 'Error retrieving list of networks on this controller: ' + err});
+    res.render('networks', {title: req.actor.full ? 'Networks on this controller' : '我的网络', navigate: navigate, error: 'Error retrieving list of networks on this controller: ' + err});
   }
 };
 
@@ -115,7 +116,10 @@ exports.network_detail = async function(req, res) {
       get_network_with_members(req.params.nwid),
       zt.get_zt_address()
     ]);
-    res.render('network_detail', {title: 'Network ' + network.name, navigate: navigate, network: network, members: members, zt_address: zt_address});
+    const order=A.readOrder(req.actor,network.nwid);
+    const ipKey=require('./memberOrder').ipKey;
+    for (const member of members) member.orderIP=ipKey(member.ipAssignments);
+    res.render('network_detail', {order, title: 'Network ' + network.name, navigate: navigate, network: network, members: members, zt_address: zt_address});
   } catch (err) {
     res.render('network_detail', {title: 'Detail for network', navigate: navigate, error: 'Error resolving detail for network ' + req.params.nwid + ': ' + err});
   }
@@ -187,6 +191,7 @@ exports.network_delete_post = async function(req, res) {
 
   try {
     const network = await zt.network_delete(req.params.nwid);
+    A.forgetNetwork(req.params.nwid);
     res.render('network_delete', {title: 'Delete network', navigate: navigate, network: network});
   } catch (err) {
     res.render('network_delete', {title: 'Delete network', navigate: navigate, error: 'Error deleting network ' + req.params.nwid + ': ' + err});
@@ -620,80 +625,20 @@ exports.easy_post = async function(req, res) {
 }
 
 // Easy members auth POST
-exports.members = async function(req, res) {
-  const navigate =
-    {
-      active: 'networks',
-      whence: '/controller/networks'
-    }
-
-  let errors = null;
-
-  if (req.method === 'POST') {
-
-    await body('id', 'Member ID is required').notEmpty().run(req);
-    await body('id').trim().run(req);
-    await body('id').escape().run(req);
-
-    if (req.body.auth) {
-      await body('auth', 'Authorization state must be boolean').isBoolean().run(req);
-      await body('auth').trim().run(req);
-      await body('auth').escape().run(req);
-
-      errors = (validationResult(req).isEmpty() ? false : validationResult(req).array());
-
-      if (!errors) {
-        const auth =
-          {
-            authorized: req.body.auth
-          };
-
-        try {
-          const mem = await zt.member_object(req.params.nwid, req.body.id, auth);
-        } catch (err) {
-          throw err;
-        }
-      }
-    } else if (req.body.activeBridge) {
-      await body('activeBridge', 'activeBridge state must be boolean').isBoolean().run(req);
-      await body('activeBridge').trim().run(req);
-      await body('activeBridge').escape().run(req);
-
-      errors = (validationResult(req).isEmpty() ? false : validationResult(req).array());
-
-      if (!errors) {
-        const activeBridge =
-          {
-            activeBridge: req.body.activeBridge
-          };
-
-        try {
-          const mem = await zt.member_object(req.params.nwid, req.body.id, activeBridge);
-        } catch (err) {
-          throw err;
-        }
-      }
-    } else if (req.body.name) {
-      await body('name').trim().run(req);
-      await body('name').escape().run(req);
-
-      errors = (validationResult(req).isEmpty() ? false : validationResult(req).array());
-
-      if (!errors) {
-        try {
-          const ret = await storage.setItem(req.body.id, req.body.name);
-        } catch (err) {
-          throw err;
-        }
-      }
-    }
-  } else { // GET
-    res.redirect("/controller/network/" + req.params.nwid + "#members");
+exports.members = async function(req,res) {
+  const {nwid}=req.params, {id}=req.body;
+  if(req.method!=='POST') return res.redirect('/controller/network/'+nwid+'#members');
+  const keys=['auth','activeBridge','name'].filter(key=>Object.hasOwn(req.body,key));
+  if(keys.length!==1 || Object.keys(req.body).some(k=>!['id','_csrf',...keys].includes(k))) return res.sendStatus(400);
+  const key=keys[0], val=req.body[key];
+  if(key==='name') {
+    if(typeof val!=='string' || val.length>512) return res.sendStatus(400);
+    A.setNote(nwid,id,val.trim());
+  } else {
+    if(![true,false,'true','false'].includes(val)) return res.sendStatus(400);
+    await zt.member_object(nwid,id,{[key==='auth'?'authorized':'activeBridge']:val===true || val==='true'});
   }
-  if (req.method === 'POST') {
-    if (errors) return res.status(400).json({ error: 'Invalid member update' });
-    return res.status(204).end();
-  }
+  res.status(204).end();
 }
 
 // Member delete GET or POST
@@ -711,11 +656,12 @@ exports.member_delete = async function(req, res) {
     if (req.method === 'POST') {
       member = await zt.member_delete(req.params.nwid, req.params.id);
       if (member.deleted) {
-        name = await storage.removeItem(member.id);
+        name = A.notes()[A.noteKey(network.nwid,req.params.id)];
+        A.setNote(network.nwid,req.params.id,null);
       }
     } else {
       member = await zt.member_detail(req.params.nwid, req.params.id);
-      name = await storage.getItem(member.id);
+      name = A.notes()[A.noteKey(network.nwid,member.id)];
     }
     member.name = name || '';
 
@@ -741,7 +687,8 @@ exports.delete_ip = async function(req, res) {
     const network = await zt.network_detail(req.params.nwid);
     let member = await zt.member_detail(req.params.nwid, req.params.id);
     navigate.whence = '/controller/network/' + network.nwid;
-    member.name = await storage.getItem(member.id) || '';
+    member.name = A.notes()[A.noteKey(network.nwid,member.id)] || '';
+    if (Number(req.params.index)>=member.ipAssignments.length) return res.sendStatus(400);
     if (req.params.index) {
       member = await zt.ipAssignmentDelete(network.nwid, member.id,
                                                               req.params.index);
@@ -799,7 +746,7 @@ exports.assign_ip = async function(req, res) {
       member = await zt.ipAssignmentAdd(network.nwid, member.id, ipAssignment);
     }
 
-    member.name = await storage.getItem(member.id) || '';
+    member.name = A.notes()[A.noteKey(network.nwid,member.id)] || '';
 
     res.render('ipAssignments', {title: 'ipAssignments', navigate: navigate,
                   ipAssignment: ipAssignment, network: network, member: member,

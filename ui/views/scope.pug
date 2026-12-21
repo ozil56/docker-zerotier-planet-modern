@@ -1,0 +1,11 @@
+extends users_layout
+
+block users_content
+  .mt-3.col-xl-8
+    p.fs-5 用户名
+      strong= user.name
+    form(method='POST')
+      input(type='hidden' name='_csrf' value=csrf)
+      include scope_fields
+      button.btn.btn-primary.me-2(type='submit') 保存
+      a.btn.btn-outline-secondary(href='/users') 取消

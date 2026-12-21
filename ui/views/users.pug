@@ -1,22 +1,42 @@
-//-
-  ztncui - ZeroTier network controller UI
-  Copyright (C) 2017-2021  Key Networks (https://key-networks.com)
-  Licensed under GPLv3 - see LICENSE for details.
-
 extends users_layout
 
 block users_content
-  table.table.table-responsive.table-striped.table-hover
-    each user in users
-      tr
-        td(width='3%')
-          a(href='/users/' + user.name + '/delete')
-            i.bi.bi-trash
-        td(width='15%')
-          a(href='/users/' + user.name + '/password') #{user.name}
-        td(width='82%')
-          a(href='/users/' + user.name + '/password') set password
-
-    else
-      .alert.alert-info
-        strong There are no users on this system
+  .d-flex.align-items-center.justify-content-between.my-3
+    span.text-muted 管理账号及可访问的网络
+    a.btn.btn-primary(href='/users/create') + 新建用户
+  .table-responsive
+    table.table.table-hover.align-middle
+      thead
+        tr
+          th 用户名
+          th 管理范围
+          th 网络
+          th 操作
+      tbody
+        each user in users
+          - const url='/users/'+user.name
+          tr
+            td
+              strong= user.name
+              if user.name===actor
+                span.text-muted  （当前账号）
+            td= user.full ? '全部网络 · 超级管理员' : '指定网络'
+            td
+              if user.full
+                | 全部（含新建网络）
+              else
+                each id in user.networks
+                  - const net=networks.find(n=>n.nwid===id)
+                  div
+                    = net ? net.name : '网络已失效'
+                    = ' '
+                    code= id
+                else
+                  span.text-muted 尚未授权
+            td
+              if !user.root && user.name!==actor
+                a.btn.btn-sm.btn-outline-primary.me-2(href=url+'/scope') 设置范围
+              if !user.root || actor===user.name
+                a.btn.btn-sm.btn-link(href=url+'/password') 修改密码
+              if !user.root && user.name!==actor
+                a.btn.btn-sm.btn-link.text-danger(href=url+'/delete') 删除

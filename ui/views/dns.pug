@@ -30,6 +30,7 @@ block net_content
       h3 Change DNS configuration:
 
   form(method='POST' action='')
+    input(type='hidden' name='_csrf' value=csrf)
     .mb-3.row
       .col-sm-12
         label(for='domain') Domain:

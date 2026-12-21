@@ -16,8 +16,10 @@ block net_content
           each route in network.routes
             tr
               td(width='3%')
-                a(href='/controller/network/' + network.nwid + '/routes/' + route.target + '/delete')
-                  i.bi.bi-trash
+                form(method='POST' action='/controller/network/' + network.nwid + '/routes/' + route.target + '/delete')
+                  input(type='hidden' name='_csrf' value=csrf)
+                  button.btn.btn-link(type='submit' aria-label='Delete')
+                    i.bi.bi-trash
               td= route.target
               td= route.via
 
@@ -26,6 +28,7 @@ block net_content
       h3 Add new route:
 
   form(method='POST' action='/controller/network/' + network.nwid + '/routes')
+    input(type='hidden' name='_csrf' value=csrf)
     .mb-3.row
       .col-sm-12
         label(for='target') Target:

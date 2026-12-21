@@ -22,6 +22,7 @@ block users_content
     .alert.alert-danger
       strong Warning! Deleting a user cannot be undone
     form(method='POST' action='')
+      input(type='hidden' name='_csrf' value=csrf)
       button.btn.btn-danger(type='submit', name='delete' value='delete') Delete #{user.name}
       = ' '
       a.btn.btn-outline-secondary(href='/users', name='cancel', role='button') Cancel

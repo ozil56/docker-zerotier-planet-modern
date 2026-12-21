@@ -14,6 +14,7 @@ block net_content
     });
 
   form(method='POST' action='')
+    input(type='hidden' name='_csrf' value=csrf)
     table.table.table-responsive.table-striped.table-hover
       tr
         td(width='3%')

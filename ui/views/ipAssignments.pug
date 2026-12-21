@@ -13,13 +13,14 @@ block net_content
           b Note errors listed below
 
   form(method='POST' action='')
+    input(type='hidden' name='_csrf' value=csrf)
 
     .row
       .col-sm-6
-        h4 Member name: 
+        h4 Member name:
           b= member.name
       .col-sm-6.right
-        h4 ZeroTier address: 
+        h4 ZeroTier address:
           b= member.id
 
     .row
@@ -32,7 +33,7 @@ block net_content
           each ipAssignment, index in member.ipAssignments
             tr
               td(width='3%')
-                a.btn.btn-link(role='button' href='/controller/network/' + network.nwid + '/member/' + member.id + '/ipAssignments/' + index + '/delete')
+                button.btn.btn-link(type='submit' formnovalidate aria-label='Delete' formaction='/controller/network/' + network.nwid + '/member/' + member.id + '/ipAssignments/' + index + '/delete')
                   i.bi.bi-trash
               td
                 each digit in ipAssignment
@@ -57,7 +58,7 @@ block net_content
             each route in network.routes
               tr
                 td(width='3%')
-                  a.btn.btn-link(role='button' href='/controller/network/' + network.nwid + '/routes/' + route.target + '/delete')
+                  button.btn.btn-link(type='submit' formnovalidate aria-label='Delete' formaction='/controller/network/' + network.nwid + '/routes/' + route.target + '/delete')
                     i.bi.bi-trash
                 td= route.target
                 td= route.via

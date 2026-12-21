@@ -43,7 +43,7 @@ block net_content
         const poolStart = document.getElementById('poolStart');
         const poolEnd = document.getElementById('poolEnd');
         networkCIDR.value = int32toIPv4String(net32) + '/' + prefix;
-        poolStart.value = int32toIPv4String(net32 + 1);  
+        poolStart.value = int32toIPv4String(net32 + 1);
         poolEnd.value = int32toIPv4String(bcast32 - 1);
       } else {
         poolStart.value = 'Invalid network CIDR';
@@ -56,6 +56,7 @@ block net_content
       strong= message
 
   form(method='POST' action='')
+    input(type='hidden' name='_csrf' value=csrf)
     .mb-3
       button.btn.btn-link.float-end(type='button' data-bs-toggle='collapse' data-bs-target='#help') Help
       .collapse(id='help')

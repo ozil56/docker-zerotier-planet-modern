@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.21
+
+- Add a [prebuilt Linux amd64 runtime](docs/PREBUILT.md#english) with a verified, separately downloaded official Controller.
+- Delegate selected networks to individual accounts. Migrate existing labels once and edit them independently per network.
+- Sort by member name or IP and remember the choice per account and network. Keep auto-sized names visible during horizontal scrolling on mobile.
+
 ## 2026.10.22
 
 - Pin official ZeroTier 1.16.2 source; enable the embedded Controller and disable unused SSO/Central builds.

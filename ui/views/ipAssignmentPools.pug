@@ -16,8 +16,10 @@ block net_content
           each ipAssignmentPool in network.ipAssignmentPools
             tr
               td(width='3%')
-                a(href='/controller/network/' + network.nwid + '/ipAssignmentPools/' + ipAssignmentPool.ipRangeStart + '/' + ipAssignmentPool.ipRangeEnd + '/delete')
-                  i.bi.bi-trash
+                form(method='POST' action='/controller/network/' + network.nwid + '/ipAssignmentPools/' + ipAssignmentPool.ipRangeStart + '/' + ipAssignmentPool.ipRangeEnd + '/delete')
+                  input(type='hidden' name='_csrf' value=csrf)
+                  button.btn.btn-link(type='submit' aria-label='Delete')
+                    i.bi.bi-trash
               td= ipAssignmentPool.ipRangeStart
               td= ipAssignmentPool.ipRangeEnd
 
@@ -26,6 +28,7 @@ block net_content
       h3 Add new IP Assignment Pool:
 
   form(method='POST' action='/controller/network/' + network.nwid + '/ipAssignmentPools')
+    input(type='hidden' name='_csrf' value=csrf)
     .mb-3.row
       .col-sm-2
         label(for='ipRangeStart') IP range start:

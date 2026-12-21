@@ -1,0 +1,42 @@
+name: Build and test Linux amd64 package
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/**']
+permissions:
+  contents: read
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify upgrade and build the app without ZeroTier
+        run: |
+          node tests/upgrade.cjs
+          docker build -f Dockerfile.prebuilt -t planet-modern-ui:2026.12.21-amd64 .
+          python3 scripts/package.py
+      - name: Test the extracted package and official binary
+        run: |
+          mkdir lab
+          tar -xzf .cache/planet-modern-*-linux-amd64.tar.gz -C lab --strip-components=1
+          cd lab
+          sed -e 's/SOURCE_LICENSE=no/SOURCE_LICENSE=yes/' -e 's/203.0.113.10/172.30.223.10/' .env.example > .env
+          sh scripts/prepare.sh
+          sh scripts/prepare.sh
+          docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,size=64m --tmpfs /opt/ztncui/etc:rw,uid=10001,gid=10001 \
+            -v "$PWD/core/zerotier-one:/usr/local/bin/zerotier-one:ro" \
+            -e SCOPE_ISOLATED=yes --entrypoint node planet-modern-ui:2026.12.21-amd64 < tests/scope.cjs > ../scope.log || { tail -1 ../scope.log; exit 1; }
+          tail -1 ../scope.log
+          rm .env
+          sudo python3 tests/integration.py --confirm-isolated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-amd64
+          path: .cache/planet-modern-*-linux-amd64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5

@@ -1,0 +1,24 @@
+fieldset.mb-4
+  legend.h5 管理范围
+  .form-check
+    input.form-check-input#selected(type='radio' name='scope' value='selected' checked=!user.full required)
+    label.form-check-label(for='selected') 指定网络
+  .form-check
+    input.form-check-input#all(type='radio' name='scope' value='all' checked=user.full)
+    label.form-check-label(for='all') 全部网络（超级管理员，可管理账号及新建、删除网络）
+  #choices.mt-3
+    p.text-muted.mb-2 可多选。未勾选时无法访问任何网络，新增网络需单独授权。
+    .list-group
+      each network in networks
+        label.list-group-item.list-group-item-action.d-flex.align-items-center.flex-wrap.gap-2
+          input.form-check-input.mt-0(type='checkbox' name='networks' value=network.nwid checked=user.networks.includes(network.nwid))
+          span.flex-grow-1.text-break= network.name
+          code= network.nwid
+      else
+        .list-group-item 尚无网络
+  script.
+    $(function () {
+      function sync() { $('#choices').toggle($('#selected').is(':checked')); }
+      $('input[name=scope]').on('change',sync);
+      sync();
+    });
